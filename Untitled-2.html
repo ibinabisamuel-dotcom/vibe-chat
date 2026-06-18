@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Vibe — Connect · Watch · Share</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════════════
+   VIBE APP — CSS DESIGN SYSTEM
+   Dark-first social media + video platform
+════════════════════════════════════════ */
+:root{
+  --purple:#8B5CF6;--purple2:#7C3AED;--purple3:#A78BFA;
+  --pink:#EC4899;--pink2:#F472B6;
+  --green:#10B981;--green2:#34D399;
+  --amber:#F59E0B;--amber2:#FBBF24;
+  --red:#EF4444;--blue:#3B82F6;--cyan:#06B6D4;
+  --font:'Inter',sans-serif;--font-h:'Syne',sans-serif;
+  --r:12px;--r-sm:8px;--r-xs:6px;--r-pill:999px;
+  --tr:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0A0A0F;--bg2:#111118;--bg3:#1A1A24;
+  --card:#1E1E2A;--card2:#252533;--card3:#2D2D3F;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#FFFFFF;--text2:#A0A0B8;--text3:#606078;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.08);
+}
+[data-theme="light"]{
+  --bg:#F8F8FF;--bg2:#F0F0FF;--bg3:#E8E8F8;
+  --card:#FFFFFF;--card2:#F5F5FF;--card3:#EBEBFA;
+  --border:rgba(0,0,0,0.06);--border2:rgba(0,0,0,0.1);
+  --text:#0A0A1A;--text2:#505068;--text3:#9090A8;
+  --glass:rgba(0,0,0,0.02);--glass2:rgba(0,0,0,0.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;font-family:var(--font)}
+input,button,select,textarea{font-family:inherit;outline:none;border:none;background:none}
+button{cursor:pointer}
+img{display:block}
+
+/* ── APP SHELL ── */
+.app{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 20% 20%,#1a0a2e 0%,#000 60%);
+}
+.phone{
+  width:min(390px,100vw);
+  height:min(844px,100vh);
+  background:var(--bg);
+  border-radius:clamp(0px,4vw,44px);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  position:relative;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.05),0 40px 80px rgba(0,0,0,0.8);
+  transition:background var(--tr);
+}
+
+/* ── STATUS BAR ── */
+.sbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;flex-shrink:0;
+  font-size:12px;font-weight:600;color:var(--text);
+  position:absolute;top:0;left:0;right:0;z-index:200;
+}
+.sbar-r{display:flex;align-items:center;gap:5px}
+.sbat{width:22px;height:11px;border:1.5px solid var(--text);border-radius:3px;padding:1.5px;position:relative}
+.sbat::after{content:'';position:absolute;top:1px;right:-4px;width:3px;height:5px;background:var(--text);border-radius:0 2px 2px 0}
+.sbat-f{height:100%;width:65%;background:var(--green);border-radius:1px}
+
+/* ── SCREENS ── */
+.screen{
+  position:absolute;top:44px;left:0;right:0;bottom:0;
+  overflow:hidden;
+  opacity:0;pointer-events:none;
+  transform:translateY(8px);
+  transition:opacity var(--tr),transform var(--tr);
+  z-index:1;
+}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0);z-index:2}
+.screen.no-nav{bottom:0}
+.screen.has-nav{bottom:68px}
+.scrollable{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scrollable::-webkit-scrollbar{display:none}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:absolute;bottom:0;left:0;right:0;height:68px;
+  background:var(--bg2);border-top:1px solid var(--border);
+  display:none;align-items:center;justify-content:space-around;
+  padding:0 8px 8px;z-index:100;
+  backdrop-filter:blur(20px);
+}
+.bnav.show{display:flex}
+.ntab{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  flex:1;padding:6px 4px;border-radius:var(--r-sm);
+  color:var(--text3);transition:color var(--tr);position:relative;
+}
+.ntab.active{color:var(--purple)}
+.ntab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ntab span{font-size:10px;font-weight:600;letter-spacing:0.03em}
+.nbadge{
+  position:absolute;top:4px;right:calc(50% - 14px);
+  background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;
+  width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--bg2);
+}
+
+/* ── TOAST ── */
+.toast{
+  position:absolute;top:52px;left:16px;right:16px;
+  background:var(--card2);border:1px solid var(--border2);border-radius:var(--r);
+  padding:12px 16px;display:flex;align-items:center;gap:10px;
+  z-index:500;opacity:0;transform:translateY(-12px);
+  transition:all 0.28s cubic-bezier(0.4,0,0.2,1);
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-icon{font-size:18px;flex-shrink:0}
+.toast-msg{font-size:13px;font-weight:500;color:var(--text)}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:absolute;inset:0;background:rgba(0,0,0,0.7);
+  z-index:300;opacity:0;pointer-events:none;
+  transition:opacity var(--tr);display:flex;align-items:flex-end;
+}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal-sheet{
+  width:100%;background:var(--bg2);border-radius:24px 24px 0 0;
+  padding:24px;transform:translateY(100%);
+  transition:transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  border-top:1px solid var(--border2);
+}
+.modal-bg.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px}
+
+/* ════════════════════════════════════════
+   SCREEN 1 — LOGIN / SPLASH
+════════════════════════════════════════ */
+#sc-login{
+  background:linear-gradient(160deg,#1A0A3E 0%,#0A0A1A 60%);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:36px 24px 48px;
+}
+.login-brand{text-align:center}
+.login-logo{
+  width:72px;height:72px;margin:0 auto 16px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  border-radius:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;
+  box-shadow:0 8px 32px rgba(139,92,246,0.5);
+}
+.login-name{font-family:var(--font-h);font-size:36px;font-weight:800;color:#fff;letter-spacing:-0.03em}
+.login-name span{background:linear-gradient(135deg,var(--purple3),var(--pink2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-tag{font-size:14px;color:rgba(255,255,255,0.5);margin-top:6px}
+
+.login-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:24px;padding:28px 20px;
+  backdrop-filter:blur(20px);
+}
+.login-card h2{font-family:var(--font-h);font-size:22px;font-weight:700;color:#fff;margin-bottom:6px}
+.login-card p{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:22px;line-height:1.6}
+
+.flag-input{
+  display:flex;align-items:center;gap:0;
+  background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:var(--r-sm);overflow:hidden;
+  margin-bottom:14px;transition:border-color var(--tr);
+}
+.flag-input:focus-within{border-color:var(--purple3)}
+.flag-part{
+  padding:14px 12px;color:rgba(255,255,255,0.6);
+  font-size:13px;font-weight:600;white-space:nowrap;
+  border-right:1px solid rgba(255,255,255,0.08);
+}
+.flag-input input{flex:1;padding:14px 12px;color:#fff;font-size:16px;font-weight:500}
+.flag-input input::placeholder{color:rgba(255,255,255,0.25)}
+
+.otp-row{display:flex;gap:10px;margin-bottom:20px}
+.otp-box{
+  flex:1;height:52px;background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.1);border-radius:var(--r-sm);
+  color:#fff;font-size:20px;font-weight:700;text-align:center;
+  transition:border-color var(--tr);
+}
+.otp-box:focus{border-color:var(--purple3)}
+
+.btn-primary{
+  width:100%;padding:16px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  border-radius:var(--r-sm);color:#fff;
+  font-size:16px;font-weight:700;
+  box-shadow:0 6px 24px rgba(139,92,246,0.4);
+  transition:all var(--tr);
+  font-family:var(--font-h);
+}
+.btn-primary:active{transform:scale(0.97);opacity:0.9}
+.login-or{text-align:center;font-size:12px;color:rgba(255,255,255,0.35);margin:14px 0}
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social-btn{
+  padding:12px;background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);border-radius:var(--r-sm);
+  color:rgba(255,255,255,0.7);font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all var(--tr);
+}
+.social-btn:active{background:rgba(255,255,255,0.1)}
+.login-terms{font-size:11px;color:rgba(255,255,255,0.3);text-align:center;line-height:1.6}
+.login-terms a{color:var(--purple3);text-decoration:none}
+
+/* ════════════════════════════════════════
+   SCREEN 2 — FEED (Home)
+════════════════════════════════════════ */
+#sc-feed{background:var(--bg)}
+
+/* Feed top bar */
+.feed-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 8px;
+  position:sticky;top:0;background:var(--bg);
+  border-bottom:1px solid var(--border);z-index:10;
+}
+.feed-logo{font-family:var(--font-h);font-size:22px;font-weight:800;
+  background:linear-gradient(135deg,var(--purple3),var(--pink2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.feed-top-r{display:flex;gap:6px}
+.ic-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--tr);position:relative;
+}
+.ic-btn:active{transform:scale(0.9)}
+.ic-btn svg{width:18px;height:18px;stroke:var(--text2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.red-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg)}
+
+/* Stories strip */
+.stories-bar{
+  display:flex;gap:12px;padding:14px 16px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.stories-bar::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0}
+.story-ring{
+  width:60px;height:60px;border-radius:50%;padding:2.5px;
+  background:linear-gradient(135deg,var(--purple),var(--pink),var(--amber));
+  transition:transform var(--tr);
+}
+.story-ring:active{transform:scale(0.92)}
+.story-inner{
+  width:100%;height:100%;border-radius:50%;
+  background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;overflow:hidden;
+  border:2px solid var(--bg);
+}
+.story-add{background:var(--card2);border:2px dashed var(--border2)}
+.story-add-icon{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+}
+.story-add-icon svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.story-name{font-size:10px;font-weight:500;color:var(--text2);max-width:60px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-name.you{color:var(--purple3)}
+
+/* Post card */
+.post-card{border-bottom:1px solid var(--border);padding:0 0 12px}
+.post-header{display:flex;align-items:center;gap:10px;padding:12px 16px 10px}
+.post-avatar{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+  border:2px solid var(--border2);
+  overflow:hidden;
+}
+.post-user{flex:1}
+.post-username{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px}
+.verified{color:var(--purple3);font-size:13px}
+.post-meta{font-size:12px;color:var(--text3)}
+.post-menu{padding:6px}
+.post-menu svg{width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round}
+.post-text{padding:0 16px 10px;font-size:14px;color:var(--text);line-height:1.65}
+.post-text .tag{color:var(--purple3);font-weight:500}
+.post-media{
+  width:100%;aspect-ratio:4/3;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5rem;position:relative;overflow:hidden;
+}
+.play-overlay{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.play-btn-big{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(0,0,0,0.55);
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+  border:2px solid rgba(255,255,255,0.3);
+}
+.play-btn-big svg{width:22px;height:22px;stroke:#fff;fill:rgba(255,255,255,0.8);stroke-width:1.5;stroke-linecap:round}
+.post-actions{display:flex;align-items:center;gap:0;padding:10px 12px 0}
+.pact{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 8px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:600;color:var(--text2);
+  transition:all var(--tr);
+}
+.pact:active{transform:scale(0.9)}
+.pact svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pact.liked{color:var(--red)}
+.pact.liked svg{fill:var(--red);stroke:var(--red)}
+.pact.bookmarked svg{fill:var(--purple3);stroke:var(--purple3)}
+.pact-spacer{flex:1}
+
+/* ════════════════════════════════════════
+   SCREEN 3 — STORIES / STATUS
+════════════════════════════════════════ */
+#sc-stories{background:var(--bg)}
+.stories-header{padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.stories-title{font-family:var(--font-h);font-size:20px;font-weight:700;color:var(--text)}
+.status-card{
+  margin:0 16px 12px;background:var(--card);border-radius:var(--r);
+  overflow:hidden;cursor:pointer;transition:transform var(--tr);
+  border:1px solid var(--border);
+}
+.status-card:active{transform:scale(0.98)}
+.status-preview{
+  height:120px;display:flex;align-items:center;justify-content:center;
+  font-size:3rem;position:relative;
+}
+.status-overlay{
+  position:absolute;inset:0;padding:12px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(0deg,rgba(0,0,0,0.7) 0%,transparent 60%);
+}
+.status-user-row{display:flex;align-items:center;gap:8px}
+.status-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--card2);border:2px solid var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+}
+.status-username{font-size:12px;font-weight:700;color:#fff}
+.status-time{font-size:10px;color:rgba(255,255,255,0.6)}
+.status-progress{
+  display:flex;gap:3px;position:absolute;top:8px;left:8px;right:8px;
+}
+.sp-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.3)}
+.sp-bar.done{background:#fff}
+.sp-bar.active{background:linear-gradient(90deg,#fff 70%,rgba(255,255,255,0.3) 100%)}
+
+.my-status{
+  margin:0 16px 16px;background:var(--card);border-radius:var(--r);
+  padding:14px;display:flex;align-items:center;gap:12px;
+  border:1px solid var(--border);cursor:pointer;transition:all var(--tr);
+}
+.my-status:active{border-color:var(--purple3)}
+.my-status-av{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;position:relative;
+}
+.my-status-plus{
+  position:absolute;bottom:0;right:0;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--green);border:2px solid var(--card);
+  display:flex;align-items:center;justify-content:center;
+}
+.my-status-plus svg{width:9px;height:9px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
+.my-status-info{flex:1}
+.my-status-name{font-size:14px;font-weight:700;color:var(--text)}
+.my-status-sub{font-size:12px;color:var(--text3);margin-top:1px}
+
+.section-label{
+  font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text3);padding:0 16px;margin-bottom:8px;
+}
+
+/* ════════════════════════════════════════
+   SCREEN 4 — MESSAGES
+════════════════════════════════════════ */
+#sc-messages{background:var(--bg)}
+.msg-search{
+  margin:12px 16px;display:flex;align-items:center;gap:10px;
+  background:var(--card);border-radius:var(--r-pill);
+  padding:10px 14px;border:1px solid var(--border);
+  transition:border-color var(--tr);
+}
+.msg-search:focus-within{border-color:var(--purple3)}
+.msg-search svg{width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.msg-search input{flex:1;color:var(--text);font-size:14px}
+.msg-search input::placeholder{color:var(--text3)}
+
+.conv-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;cursor:pointer;transition:background var(--tr);
+}
+.conv-item:active{background:var(--card)}
+.conv-av{position:relative;flex-shrink:0}
+.conv-avatar{
+  width:50px;height:50px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;border:2px solid var(--border);
+  overflow:hidden;
+}
+.conv-online{
+  position:absolute;bottom:2px;right:2px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--green);border:2px solid var(--bg);
+}
+.conv-info{flex:1;min-width:0}
+.conv-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;display:flex;align-items:center;gap:5px}
+.conv-preview{font-size:13px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-preview.unread{color:var(--text2);font-weight:500}
+.conv-right{text-align:right;flex-shrink:0}
+.conv-time{font-size:11px;color:var(--text3);margin-bottom:4px}
+.unread-badge{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;margin-left:auto;
+}
+
+/* ════════════════════════════════════════
+   SCREEN 5 — VIDEOS / REELS
+════════════════════════════════════════ */
+#sc-videos{background:#000;overflow:hidden}
+.video-feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.video-feed::-webkit-scrollbar{display:none}
+.video-item{
+  height:100%;
+  scroll-snap-align:start;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.video-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:8rem;
+}
+.video-overlay{
+  position:absolute;inset:0;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  padding:16px 16px 20px;
+  background:linear-gradient(0deg,rgba(0,0,0,0.7) 0%,transparent 40%,rgba(0,0,0,0.2) 100%);
+}
+.video-info{flex:1;margin-right:12px}
+.video-user{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;
+}
+.video-av{
+  width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,0.6);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  overflow:hidden;
+}
+.video-uname{font-size:14px;font-weight:700;color:#fff}
+.follow-chip{
+  padding:3px 10px;border:1.5px solid #fff;border-radius:var(--r-pill);
+  font-size:11px;font-weight:700;color:#fff;
+}
+.video-caption{font-size:13px;color:#fff;line-height:1.5;margin-bottom:8px;max-width:85%}
+.video-tags{display:flex;gap:6px;flex-wrap:wrap}
+.video-tag{font-size:12px;font-weight:600;color:var(--purple3)}
+.video-music{
+  display:flex;align-items:center;gap:6px;margin-top:8px;
+  font-size:12px;color:rgba(255,255,255,0.8);
+}
+.music-note{
+  width:20px;height:20px;border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  animation:spin 3s linear infinite;
+}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.video-acts{display:flex;flex-direction:column;align-items:center;gap:16px}
+.vact{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.vact svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vact.liked svg{fill:var(--red);stroke:var(--red)}
+.vact span{font-size:11px;font-weight:700;color:#fff}
+.vact-disc{width:40px;height:40px;border-radius:50%;overflow:hidden;border:3px solid #fff;animation:spin 4s linear infinite}
+.video-progress{
+  position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:rgba(255,255,255,0.2);
+}
+.video-prog-fill{height:100%;background:var(--purple3);transition:width 0.1s linear}
+
+/* ════════════════════════════════════════
+   SCREEN 6 — CALLS
+════════════════════════════════════════ */
+#sc-calls{background:var(--bg)}
+.call-tabs{
+  display:flex;gap:0;padding:12px 16px;border-bottom:1px solid var(--border);
+}
+.call-tab{
+  flex:1;padding:8px;font-size:13px;font-weight:600;
+  color:var(--text3);border-bottom:2px solid transparent;
+  transition:all var(--tr);text-align:center;
+}
+.call-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.call-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;cursor:pointer;transition:background var(--tr);
+}
+.call-item:active{background:var(--card)}
+.call-av{
+  width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;border:2px solid var(--border);flex-shrink:0;
+}
+.call-info{flex:1}
+.call-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.call-dir svg{width:12px;height:12px;fill:none;stroke-width:2;stroke-linecap:round}
+.call-dir.in{color:var(--green)}
+.call-dir.out{color:var(--blue)}
+.call-dir.mis{color:var(--red)}
+.call-meta{font-size:12px;color:var(--text3)}
+.call-btns{display:flex;gap:8px}
+.call-btn{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card2);transition:all var(--tr);
+}
+.call-btn:active{transform:scale(0.9)}
+.call-btn svg{width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call-btn.green-btn{background:rgba(16,185,129,0.15)}
+.call-btn.green-btn svg{stroke:var(--green)}
+.call-btn.purple-btn{background:rgba(139,92,246,0.15)}
+.call-btn.purple-btn svg{stroke:var(--purple3)}
+.new-call-fab{
+  position:absolute;bottom:80px;right:16px;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 20px rgba(139,92,246,0.4);
+  z-index:10;
+}
+.new-call-fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ════════════════════════════════════════
+   SCREEN 7 — PROFILE
+════════════════════════════════════════ */
+#sc-profile{background:var(--bg)}
+.prof-header{padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.prof-title{font-family:var(--font-h);font-size:20px;font-weight:700;color:var(--text)}
+.prof-hero{padding:20px 16px;display:flex;align-items:flex-end;gap:16px}
+.prof-avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;flex-shrink:0;
+  border:3px solid var(--bg);
+  box-shadow:0 0 0 2px var(--purple3);
+}
+.prof-info{flex:1}
+.prof-name{font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px}
+.prof-handle{font-size:13px;color:var(--text3);margin-top:2px}
+.prof-stats{
+  display:flex;gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  margin:0 0 16px;
+}
+.pstat{flex:1;padding:14px 8px;text-align:center;border-right:1px solid var(--border)}
+.pstat:last-child{border-right:none}
+.pstat-n{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--text)}
+.pstat-l{font-size:11px;color:var(--text3);margin-top:2px}
+.prof-bio{padding:0 16px 16px;font-size:13px;color:var(--text2);line-height:1.65}
+.prof-bio .link{color:var(--purple3);font-weight:500}
+.prof-actions{padding:0 16px;display:flex;gap:8px;margin-bottom:16px}
+.prof-btn{
+  flex:1;padding:10px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:700;text-align:center;
+  transition:all var(--tr);font-family:var(--font-h);
+}
+.prof-btn.primary-btn{background:var(--purple);color:#fff}
+.prof-btn.outline-btn{background:var(--card);color:var(--text);border:1px solid var(--border2)}
+.prof-btn:active{transform:scale(0.97)}
+
+.profile-tabs{display:flex;border-bottom:1px solid var(--border)}
+.ptab{
+  flex:1;padding:12px 8px;text-align:center;
+  font-size:13px;font-weight:600;color:var(--text3);
+  border-bottom:2px solid transparent;transition:all var(--tr);
+}
+.ptab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.profile-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;
+}
+.pgrid-item{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;background:var(--card);cursor:pointer;
+  position:relative;overflow:hidden;transition:filter var(--tr);
+}
+.pgrid-item:active{filter:brightness(0.7)}
+.pgrid-video-icon{
+  position:absolute;top:6px;right:6px;
+  background:rgba(0,0,0,0.5);border-radius:4px;padding:2px 5px;
+}
+.pgrid-video-icon svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ════════════════════════════════════════
+   SCREEN 8 — SETTINGS
+════════════════════════════════════════ */
+#sc-settings{background:var(--bg)}
+.settings-search{
+  margin:12px 16px;display:flex;align-items:center;gap:10px;
+  background:var(--card);border-radius:var(--r-pill);
+  padding:10px 14px;border:1px solid var(--border);
+}
+.settings-search svg{width:15px;height:15px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.settings-search input{flex:1;color:var(--text);font-size:13px}
+.settings-search input::placeholder{color:var(--text3)}
+
+.settings-profile{
+  margin:0 16px 16px;background:var(--card);border-radius:var(--r);
+  padding:16px;display:flex;align-items:center;gap:12px;
+  border:1px solid var(--border);cursor:pointer;transition:all var(--tr);
+}
+.settings-profile:active{border-color:var(--purple3)}
+.sp-avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.sp-name{font-size:15px;font-weight:700;color:var(--text)}
+.sp-handle{font-size:12px;color:var(--text3);margin-top:2px}
+.sp-arrow svg{width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round}
+
+.settings-group{margin:0 16px 16px}
+.sg-title{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.settings-list{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.srow{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background var(--tr);
+}
+.srow:last-child{border-bottom:none}
+.srow:active{background:var(--card2)}
+.srow-icon{
+  width:34px;height:34px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.srow-icon svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.srow-info{flex:1}
+.srow-label{font-size:14px;font-weight:600;color:var(--text)}
+.srow-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.srow-right{display:flex;align-items:center;gap:8px}
+.srow-val{font-size:13px;color:var(--text3)}
+.srow-arr svg{width:14px;height:14px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round}
+.toggle-sw{
+  width:44px;height:26px;border-radius:var(--r-pill);
+  background:var(--card3);position:relative;
+  transition:background var(--tr);flex-shrink:0;
+}
+.toggle-sw.on{background:var(--purple)}
+.toggle-sw::after{
+  content:'';position:absolute;width:20px;height:20px;
+  border-radius:50%;background:#fff;
+  top:3px;left:3px;transition:transform var(--tr);
+  box-shadow:0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle-sw.on::after{transform:translateX(18px)}
+.theme-btn-row{display:flex;gap:8px;padding:0 16px 16px}
+.theme-opt{
+  flex:1;padding:12px 8px;background:var(--card);border-radius:var(--r);
+  border:2px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:all var(--tr);font-size:12px;font-weight:600;color:var(--text2);
+}
+.theme-opt.active{border-color:var(--purple);color:var(--purple)}
+.theme-opt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.logout-row{
+  margin:0 16px 16px;padding:15px 16px;
+  background:rgba(239,68,68,0.08);
+  border:1px solid rgba(239,68,68,0.2);
+  border-radius:var(--r);display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:all var(--tr);
+}
+.logout-row:active{background:rgba(239,68,68,0.15)}
+.logout-row svg{width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logout-row span{font-size:14px;font-weight:700;color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="phone" id="phone">
+
+  <!-- STATUS BAR -->
+  <div class="sbar" id="sbar">
+    <span id="sclock">9:41</span>
+    <div class="sbar-r">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="currentColor" opacity=".35"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="currentColor" opacity=".6"/><rect x="9" y="0" width="3" height="12" rx="1" fill="currentColor" opacity=".85"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" fill="currentColor"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 2.5C9.5 2.5 11.3 3.4 12.5 4.8L14 3.3C12.4 1.5 10.1.5 7.5.5S2.6 1.5 1 3.3L2.5 4.8C3.7 3.4 5.5 2.5 7.5 2.5z" fill="currentColor" opacity=".35"/><path d="M7.5 5.5c1.2 0 2.3.5 3.1 1.3l1.5-1.5C11 4 9.3 3.5 7.5 3.5S4 4 2.9 5.3l1.5 1.5C5.2 6 6.3 5.5 7.5 5.5z" fill="currentColor" opacity=".7"/><circle cx="7.5" cy="10" r="1.5" fill="currentColor"/></svg>
+      <div class="sbat"><div class="sbat-f"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ LOGIN ════════════════════════════════════ -->
+  <div class="screen no-nav active" id="sc-login">
+    <div class="login-brand">
+      <div class="login-logo">🌊</div>
+      <div class="login-name">Vi<span>be</span></div>
+      <div class="login-tag">Connect · Watch · Share · Live</div>
+    </div>
+
+    <div class="login-card">
+      <h2>Join the Vibe 🔥</h2>
+      <p>Enter your phone number to get started. We'll send you a code.</p>
+
+      <div class="flag-input">
+        <div class="flag-part">🇳🇬 +234</div>
+        <input type="tel" id="phone-in" placeholder="08XX XXX XXXX" maxlength="11"/>
+      </div>
+
+      <div id="otp-section" style="display:none">
+        <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:10px">Enter the 4-digit code sent to your number</div>
+        <div class="otp-row">
+          <input class="otp-box" maxlength="1" id="o1" oninput="nextOtp(this,'o2')"/>
+          <input class="otp-box" maxlength="1" id="o2" oninput="nextOtp(this,'o3')"/>
+          <input class="otp-box" maxlength="1" id="o3" oninput="nextOtp(this,'o4')"/>
+          <input class="otp-box" maxlength="1" id="o4" oninput="checkOtp()"/>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.3);text-align:center;margin-bottom:14px">Demo: enter any 4 digits</div>
+      </div>
+
+      <button class="btn-primary" onclick="handleLogin()">Continue →</button>
+      <div class="login-or">— or sign in with —</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="doLogin()">🍎 Apple</button>
+        <button class="social-btn" onclick="doLogin()">🌐 Google</button>
+      </div>
+    </div>
+
+    <div class="login-terms">By continuing you agree to our <a href="#">Terms</a>, <a href="#">Privacy Policy</a> and <a href="#">Community Guidelines</a></div>
+  </div>
+
+  <!-- ══ FEED ════════════════════════════════════ -->
+  <div class="screen has-nav" id="sc-feed">
+    <div class="scrollable">
+      <div class="feed-top">
+        <div class="feed-logo">Vibe</div>
+        <div class="feed-top-r">
+          <div class="ic-btn" onclick="goScreen('sc-settings')">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <div class="ic-btn" onclick="goScreen('sc-messages')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <div class="red-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stories -->
+      <div class="stories-bar" id="stories-bar"></div>
+
+      <!-- Posts -->
+      <div id="feed-posts"></div>
+
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- ══ STORIES ════════════════════════════════ -->
+  <div class="screen has-nav" id="sc-stories">
+    <div class="scrollable">
+      <div class="stories-header">
+        <div class="stories-title">Stories & Status</div>
+        <div class="ic-btn" onclick="toast('Create story or status','✨')">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+      </div>
+
+      <!-- My status -->
+      <div class="my-status" onclick="toast('Add your story or status update','📸')">
+        <div class="my-status-av">
+          😎
+          <div class="my-status-plus">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+        <div class="my-status-info">
+          <div class="my-status-name">Your Story</div>
+          <div class="my-status-sub">Tap to add a photo, video or text</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="section-label">Recent Stories</div>
+      <div id="stories-list"></div>
+
+      <div class="section-label" style="margin-top:8px">Text Status</div>
+      <div id="text-status-list"></div>
+
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- ══ MESSAGES ═══════════════════════════════ -->
+  <div class="screen has-nav" id="sc-messages">
+    <div class="scrollable">
+      <div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:var(--font-h);font-size:20px;font-weight:700;color:var(--text)">Messages</div>
+        <div style="display:flex;gap:6px">
+          <div class="ic-btn" onclick="toast('New group chat','👥')">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="ic-btn" onclick="toast('New message','✏️')">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="msg-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="Search messages..."/>
+      </div>
+      <div id="conv-list"></div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- ══ VIDEOS ════════════════════════════════ -->
+  <div class="screen has-nav" id="sc-videos">
+    <div class="video-feed" id="video-feed"></div>
+  </div>
+
+  <!-- ══ CALLS ═════════════════════════════════ -->
+  <div class="screen has-nav" id="sc-calls">
+    <div class="scrollable">
+      <div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-family:var(--font-h);font-size:20px;font-weight:700;color:var(--text)">Calls</div>
+        <div class="ic-btn" onclick="toast('Start a new call','📞')">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6.29 6.29l.61-.61a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17z"/><line x1="17" y1="7" x2="22" y2="2"/><polyline points="17 2 22 2 22 7"/></svg>
+        </div>
+      </div>
+      <div class="call-tabs">
+        <div class="call-tab active" onclick="this.parentNode.querySelectorAll('.call-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Recent</div>
+        <div class="call-tab" onclick="this.parentNode.querySelectorAll('.call-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Groups</div>
+        <div class="call-tab" onclick="this.parentNode.querySelectorAll('.call-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Missed</div>
+      </div>
+      <div id="calls-list"></div>
+    </div>
+    <div class="new-call-fab" onclick="toast('Start a call','📞')">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6.29 6.29l.61-.61a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17z"/></svg>
+    </div>
+  </div>
+
+  <!-- ══ PROFILE ════════════════════════════════ -->
+  <div class="screen has-nav" id="sc-profile">
+    <div class="scrollable">
+      <div class="prof-header">
+        <div class="prof-title">Profile</div>
+        <div style="display:flex;gap:6px">
+          <div class="ic-btn" onclick="toast('Share profile link','🔗')">
+            <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </div>
+          <div class="ic-btn" onclick="goScreen('sc-settings')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="prof-hero">
+        <div class="prof-avatar">😎</div>
+        <div class="prof-info">
+          <div class="prof-name">Ibinabo Samuel <span style="color:var(--purple3);font-size:16px">✓</span></div>
+          <div class="prof-handle">@ibinabisamuel · Lagos, NG 🇳🇬</div>
+        </div>
+      </div>
+      <div class="prof-stats">
+        <div class="pstat"><div class="pstat-n">2.4K</div><div class="pstat-l">Posts</div></div>
+        <div class="pstat"><div class="pstat-n">128K</div><div class="pstat-l">Followers</div></div>
+        <div class="pstat"><div class="pstat-n">1.2K</div><div class="pstat-l">Following</div></div>
+        <div class="pstat"><div class="pstat-n">4.8M</div><div class="pstat-l">Views</div></div>
+      </div>
+      <div class="prof-bio">
+        Creative | Tech enthusiast | Lagos 🌊<br>
+        Building <span class="link">@nexusdigital</span> · Talks about everything 🔥<br>
+        <span class="link">🔗 vibe.app/ibinabisamuel</span>
+      </div>
+      <div class="prof-actions">
+        <button class="prof-btn primary-btn" onclick="toast('Edit profile','✏️')">Edit Profile</button>
+        <button class="prof-btn outline-btn" onclick="toast('Share profile','🔗')">Share</button>
+        <button class="prof-btn outline-btn" onclick="toast('More options','⋯')" style="flex:0.3">•••</button>
+      </div>
+
+      <!-- Story highlights -->
+      <div style="padding:0 16px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px">
+        <div style="display:flex;gap:12px;padding:4px 0">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer" onclick="toast('Travel highlights','✈️')">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">✈️</div>
+            <span style="font-size:10px;color:var(--text2)">Travel</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer" onclick="toast('Food highlights','🍔')">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">🍔</div>
+            <span style="font-size:10px;color:var(--text2)">Food</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer" onclick="toast('Tech highlights','💻')">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">💻</div>
+            <span style="font-size:10px;color:var(--text2)">Tech</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer" onclick="toast('Fitness highlights','💪')">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">💪</div>
+            <span style="font-size:10px;color:var(--text2)">Fitness</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer" onclick="toast('Add highlight','✨')">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--card);border:1px dashed var(--border2);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <span style="font-size:10px;color:var(--text3)">New</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-tabs">
+        <div class="ptab active" onclick="setActiveTab(this)">Grid</div>
+        <div class="ptab" onclick="setActiveTab(this)">Reels</div>
+        <div class="ptab" onclick="setActiveTab(this)">Tagged</div>
+        <div class="ptab" onclick="setActiveTab(this)">Liked</div>
+      </div>
+      <div class="profile-grid" id="profile-grid"></div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- ══ SETTINGS ═══════════════════════════════ -->
+  <div class="screen has-nav" id="sc-settings">
+    <div class="scrollable">
+      <div style="padding:16px 16px 8px;display:flex;align-items:center;gap:10px">
+        <div class="ic-btn" onclick="goBack()">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </div>
+        <div style="font-family:var(--font-h);font-size:20px;font-weight:700;color:var(--text)">Settings</div>
+      </div>
+
+      <div class="settings-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="Search settings..."/>
+      </div>
+
+      <div class="settings-profile" onclick="goScreen('sc-profile')">
+        <div class="sp-avatar">😎</div>
+        <div style="flex:1">
+          <div class="sp-name">Ibinabo Samuel</div>
+          <div class="sp-handle">@ibinabisamuel · View & edit profile</div>
+        </div>
+        <div class="sp-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+
+      <!-- Theme picker -->
+      <div style="padding:0 16px 4px">
+        <div class="sg-title">Appearance</div>
+        <div class="theme-btn-row" style="padding:0 0 16px">
+          <div class="theme-opt active" id="theme-dark" onclick="setTheme('dark',this)">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            Dark
+          </div>
+          <div class="theme-opt" id="theme-light" onclick="setTheme('light',this)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            Light
+          </div>
+          <div class="theme-opt" id="theme-auto" onclick="setTheme('auto',this)">
+            <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M20 3v4M22 5h-4"/></svg>
+            Auto
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="sg-title">Account</div>
+        <div class="settings-list">
+          <div class="srow" onclick="toast('Edit personal info','👤')">
+            <div class="srow-icon" style="background:#8B5CF6"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Personal Info</div><div class="srow-sub">Name, bio, links</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="srow" onclick="toast('Manage phone numbers','📱')">
+            <div class="srow-icon" style="background:#3B82F6"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Phone Numbers</div><div class="srow-sub">+234 802 XXX XXXX</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="srow" onclick="toast('Link social accounts','🔗')">
+            <div class="srow-icon" style="background:#10B981"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Linked Accounts</div><div class="srow-sub">Google, Apple ID</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="sg-title">Privacy & Safety</div>
+        <div class="settings-list">
+          <div class="srow" onclick="toast('Account privacy settings','🔒')">
+            <div class="srow-icon" style="background:#F59E0B"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Account Privacy</div><div class="srow-sub">Public account</div></div>
+            <div class="srow-right"><div class="toggle-sw on" onclick="this.classList.toggle('on');event.stopPropagation()"></div></div>
+          </div>
+          <div class="srow">
+            <div class="srow-icon" style="background:#EF4444"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Story Privacy</div><div class="srow-sub">Everyone</div></div>
+            <div class="srow-right"><div class="srow-val">All</div><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="srow">
+            <div class="srow-icon" style="background:#EC4899"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Who can message me</div></div>
+            <div class="srow-right"><div class="srow-val">Everyone</div><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="srow">
+            <div class="srow-icon" style="background:#6366F1"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Blocked Accounts</div><div class="srow-sub">0 accounts</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="sg-title">Notifications</div>
+        <div class="settings-list">
+          <div class="srow">
+            <div class="srow-icon" style="background:#8B5CF6"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Push Notifications</div></div>
+            <div class="srow-right"><div class="toggle-sw on" onclick="this.classList.toggle('on');event.stopPropagation()"></div></div>
+          </div>
+          <div class="srow">
+            <div class="srow-icon" style="background:#06B6D4"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Likes & Comments</div></div>
+            <div class="srow-right"><div class="toggle-sw on" onclick="this.classList.toggle('on');event.stopPropagation()"></div></div>
+          </div>
+          <div class="srow">
+            <div class="srow-icon" style="background:#10B981"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Messages</div></div>
+            <div class="srow-right"><div class="toggle-sw on" onclick="this.classList.toggle('on');event.stopPropagation()"></div></div>
+          </div>
+          <div class="srow">
+            <div class="srow-icon" style="background:#F59E0B"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="srow-info"><div class="srow-label">New Followers</div></div>
+            <div class="srow-right"><div class="toggle-sw" onclick="this.classList.toggle('on');event.stopPropagation()"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="sg-title">Content & Interactions</div>
+        <div class="settings-list">
+          <div class="srow" onclick="toast('Download your data','📦')">
+            <div class="srow-icon" style="background:#8B5CF6"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Download My Data</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="srow" onclick="toast('Clear cache','🧹')">
+            <div class="srow-icon" style="background:#3B82F6"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg></div>
+            <div class="srow-info"><div class="srow-label">Clear Cache</div><div class="srow-sub">142 MB</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="srow" onclick="toast('About Vibe','ℹ️')">
+            <div class="srow-icon" style="background:#10B981"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="srow-info"><div class="srow-label">About</div><div class="srow-sub">Vibe v1.0.0</div></div>
+            <div class="srow-right"><div class="srow-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logout-row" onclick="doLogout()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Log Out</span>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav" id="bnav">
+    <button class="ntab active" id="tab-feed" onclick="switchTab('feed','sc-feed',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Feed</span>
+    </button>
+    <button class="ntab" id="tab-stories" onclick="switchTab('stories','sc-stories',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Stories</span>
+    </button>
+    <button class="ntab" id="tab-messages" onclick="switchTab('messages','sc-messages',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chats</span>
+      <div class="nbadge">3</div>
+    </button>
+    <button class="ntab" id="tab-videos" onclick="switchTab('videos','sc-videos',this)">
+      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      <span>Reels</span>
+    </button>
+    <button class="ntab" id="tab-calls" onclick="switchTab('calls','sc-calls',this)">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6.29 6.29l.61-.61a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17z"/></svg>
+      <span>Calls</span>
+    </button>
+    <button class="ntab" id="tab-profile" onclick="switchTab('profile','sc-profile',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <div class="toast-icon" id="ti"></div>
+    <div class="toast-msg" id="tm"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+const STORIES_DATA=[
+  {name:'You',emoji:'😎',you:true},
+  {name:'Chidi',emoji:'🧑🏾',u:true},{name:'Fatima',emoji:'👩🏽',u:false},
+  {name:'Emeka',emoji:'👨🏿',u:true},{name:'Titi',emoji:'👩🏾',u:false},
+  {name:'Amara',emoji:'👧🏽',u:true},{name:'Kofi',emoji:'👦🏾',u:false},
+  {name:'Zara',emoji:'🧕🏽',u:true},
+];
+
+const POSTS_DATA=[
+  {user:'Fatima Abdullahi',handle:'@fatimah_official',emoji:'👩🏽',verified:true,time:'2m ago',
+   text:'Finally got to visit Olumo Rock! The view from the top is absolutely breathtaking 🏔️✨ <span class="tag">#LagosLife</span> <span class="tag">#NigeriaTravel</span>',
+   media:'🌄',bg:'#1a2a3a',video:false,likes:'12.4K',comments:'843',shares:'2.1K',liked:true},
+  {user:'TechHub Lagos',handle:'@techhubnig',emoji:'🏢',verified:true,time:'14m ago',
+   text:'Nigeria now has the highest number of tech startups in Africa! 🚀🇳🇬 The future is African. Which sector do you think will boom next? Drop it below 👇 <span class="tag">#AfricanTech</span> <span class="tag">#StartupNigeria</span>',
+   media:'📊',bg:'#0a1a2a',video:false,likes:'8.7K',comments:'1.2K',shares:'3.4K',liked:false},
+  {user:'Kofi Beats',handle:'@kofibeats_gh',emoji:'🎵',verified:false,time:'32m ago',
+   text:'New afrobeats mix just dropped! 🔥🎶 This one hits different at 2am trust me <span class="tag">#Afrobeats</span> <span class="tag">#NewMusic</span>',
+   media:'🎵',bg:'#2a0a3a',video:true,likes:'34.2K',comments:'4.5K',shares:'12K',liked:false},
+  {user:'Chef Adaeze',handle:'@chefadaeze',emoji:'👩🏾‍🍳',verified:true,time:'1h ago',
+   text:"Jollof Rice > everything else. Change my mind. 😤🍚 Today's recipe video is UP — link in bio! <span class='tag'>#NigerianFood</span> <span class='tag'>#JollofWars</span>",
+   media:'🍛',bg:'#2a1a0a',video:true,likes:'22.1K',comments:'5.6K',shares:'8.9K',liked:true},
+];
+
+const CONVERSATIONS=[
+  {name:'Chidi Okeke',emoji:'🧑🏾',time:'2m',preview:'Bro you see the match last night? 🔥',unread:2,online:true,verified:false},
+  {name:'Vibe Squad 🌊',emoji:'👥',time:'12m',preview:'Amara: Who\'s coming to the concert? 🎵',unread:7,online:false,verified:false},
+  {name:'Fatima Abdullahi',emoji:'👩🏽',time:'1h',preview:'The photo came out so nice! Thank you 😍',unread:0,online:true,verified:true},
+  {name:'Emeka Obi',emoji:'👨🏿',time:'3h',preview:'Sent you the location 📍',unread:0,online:false,verified:false},
+  {name:'Tech Fam 💻',emoji:'👨‍💻',time:'5h',preview:'You: Check this article out',unread:0,online:false,verified:false},
+  {name:'Zara Ahmed',emoji:'🧕🏽',time:'Yesterday',preview:'Safe journey! 🙏',unread:0,online:false,verified:false},
+  {name:'Kofi Beats',emoji:'🎵',time:'Mon',preview:'Voice Note (0:42)',unread:1,online:false,verified:true},
+  {name:'Titi Ojo',emoji:'👩🏾',time:'Sun',preview:'Haha I can\'t breathe 😂😂😂',unread:0,online:false,verified:false},
+];
+
+const VIDEOS_DATA=[
+  {emoji:'🏖️',bg:'#0a1a2a',user:'Lagos_Explorer',uemoji:'🧑🏾',caption:'Lagos Island at sunset hits different! The city never sleeps 🌆',tags:['Lagos','Sunset','VibeLife'],music:'Afrobeats Mix Vol.3',likes:'234K',comments:'12.4K',shares:'45K',prog:45},
+  {emoji:'🎭',bg:'#1a0a2a',user:'Nollywood_Clips',uemoji:'🎬',caption:'Behind the scenes of the biggest Nollywood production of 2025! 🎬🎭',tags:['Nollywood','BTS','Nigerian'],music:'Burna Boy - City Boys',likes:'189K',comments:'8.7K',shares:'32K',prog:62},
+  {emoji:'🍜',bg:'#2a1a0a',user:'NaijaFoodies',uemoji:'👩🏾‍🍳',caption:'The best Suya in Abuja 🔥 This spot is UNREAL. Address in bio! 👇',tags:['NaijaFood','Suya','Foodie'],music:'Wizkid - Essence',likes:'445K',comments:'21K',shares:'89K',prog:30},
+  {emoji:'💃🏾',bg:'#0a2a1a',user:'AfroMove',uemoji:'💃🏾',caption:'Afrobeats dance challenge! Tag your dance partner and duet this 🕺💥',tags:['AfroBeat','DanceChallenge','Viral'],music:'Davido - Fall',likes:'1.2M',comments:'56K',shares:'234K',prog:78},
+];
+
+const CALLS_DATA=[
+  {name:'Chidi Okeke',emoji:'🧑🏾',dir:'in',time:'2 min ago',dur:'5:32',type:'video'},
+  {name:'Fatima Abdullahi',emoji:'👩🏽',dir:'out',time:'Yesterday 8:14pm',dur:'12:04',type:'voice'},
+  {name:'Emeka Obi',emoji:'👨🏿',dir:'mis',time:'Yesterday 3:22pm',dur:'Missed',type:'voice'},
+  {name:'Vibe Squad 🌊',emoji:'👥',dir:'in',time:'Monday 10:00am',dur:'25:18',type:'video'},
+  {name:'Zara Ahmed',emoji:'🧕🏽',dir:'out',time:'Sunday 7:45pm',dur:'3:11',type:'voice'},
+  {name:'Titi Ojo',emoji:'👩🏾',dir:'mis',time:'Saturday 2:30pm',dur:'Missed',type:'voice'},
+  {name:'Kofi Beats',emoji:'🎵',dir:'in',time:'Friday 11:00pm',dur:'8:50',type:'voice'},
+];
+
+const GRID_EMOJIS=['🌅','🎵','🏖️','🍔','💻','🎬','🌃','🎭','🏀','✈️','🎨','💃🏾'];
+
+const STATUS_CARDS=[
+  {emoji:'🌅',bg:'#0a1a2a',user:'Fatima',time:'2m ago',bars:[true,false,false]},
+  {emoji:'🎉',bg:'#1a0a2a',user:'Emeka',time:'15m ago',bars:[true,true,false]},
+  {emoji:'🏖️',bg:'#0a2a1a',user:'Chidi',time:'1h ago',bars:[true,false,false]},
+  {emoji:'💃🏾',bg:'#2a1a0a',user:'Amara',time:'3h ago',bars:[true,true,true]},
+];
+
+const TEXT_STATUSES=[
+  {text:'Life is good 🙏',bg:'linear-gradient(135deg,#8B5CF6,#EC4899)',user:'Titi',time:'5m ago'},
+  {text:'Vibe only ✨',bg:'linear-gradient(135deg,#10B981,#06B6D4)',user:'Kofi',time:'30m ago'},
+  {text:'Lagos or Nowhere 🌊',bg:'linear-gradient(135deg,#F59E0B,#EF4444)',user:'Zara',time:'2h ago'},
+];
+
+/* ════════════════════════════════════════
+   RENDER
+════════════════════════════════════════ */
+function buildStories(){
+  const bar = document.getElementById('stories-bar');
+  bar.innerHTML = `
+    <div class="story-item" onclick="toast('Add your story','📸')">
+      <div class="story-ring" style="background:var(--card)">
+        <div class="story-inner story-add">
+          <div class="story-add-icon">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="story-name you">Add Story</div>
+    </div>
+    ${STORIES_DATA.slice(1).map(s=>`
+      <div class="story-item" onclick="toast(${s.u?`'${s.name}\\'s story — unread'`:`'${s.name}\\'s story'`},'👁️')">
+        <div class="story-ring" style="${s.u?'':'background:var(--card3);opacity:0.6'}">
+          <div class="story-inner">${s.emoji}</div>
+        </div>
+        <div class="story-name">${s.name}</div>
+      </div>`).join('')}`;
+}
+
+function buildFeed(){
+  document.getElementById('feed-posts').innerHTML = POSTS_DATA.map((p,i)=>`
+    <div class="post-card">
+      <div class="post-header">
+        <div class="post-avatar" style="background:${['#2a1a4a','#0a2a3a','#2a0a1a','#1a2a0a'][i]}">${p.emoji}</div>
+        <div class="post-user">
+          <div class="post-username">${p.user} ${p.verified?'<span class="verified">✓</span>':''}</div>
+          <div class="post-meta">${p.handle} · ${p.time}</div>
+        </div>
+        <button class="post-menu" onclick="toast('Post options','⋯')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+      </div>
+      <div class="post-text">${p.text}</div>
+      <div class="post-media" style="background:${p.bg}">
+        ${p.emoji}
+        ${p.video?`<div class="play-overlay"><div class="play-btn-big" onclick="toast('Playing video','▶️')"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>`:''}
+      </div>
+      <div class="post-actions">
+        <button class="pact ${p.liked?'liked':''}" id="like-${i}" onclick="toggleLike(${i},this)">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          ${p.likes}
+        </button>
+        <button class="pact" onclick="toast('Open comments','💬')">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          ${p.comments}
+        </button>
+        <button class="pact" onclick="toast('Share post','📤')">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          ${p.shares}
+        </button>
+        <div class="pact-spacer"></div>
+        <button class="pact" id="bk-${i}" onclick="toggleBookmark(${i},this)">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function buildMessages(){
+  document.getElementById('conv-list').innerHTML = CONVERSATIONS.map(c=>`
+    <div class="conv-item" onclick="toast('Opening chat with ${c.name}','💬')">
+      <div class="conv-av">
+        <div class="conv-avatar" style="background:var(--card2)">${c.emoji}</div>
+        ${c.online?'<div class="conv-online"></div>':''}
+      </div>
+      <div class="conv-info">
+        <div class="conv-name">${c.name}${c.verified?' <span style="color:var(--purple3);font-size:12px">✓</span>':''}</div>
+        <div class="conv-preview ${c.unread?'unread':''}">${c.preview}</div>
+      </div>
+      <div class="conv-right">
+        <div class="conv-time">${c.time}</div>
+        ${c.unread?`<div class="unread-badge">${c.unread}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function buildVideos(){
+  document.getElementById('video-feed').innerHTML = VIDEOS_DATA.map(v=>`
+    <div class="video-item" style="height:calc(100vh - 68px - 44px)">
+      <div class="video-bg" style="background:${v.bg}">${v.emoji}</div>
+      <div class="video-overlay">
+        <div class="video-info">
+          <div class="video-user" onclick="goScreen('sc-profile')">
+            <div class="video-av">${v.uemoji}</div>
+            <div class="video-uname">@${v.user}</div>
+            <div class="follow-chip">Follow</div>
+          </div>
+          <div class="video-caption">${v.caption}</div>
+          <div class="video-tags">${v.tags.map(t=>`<span class="video-tag">#${t}</span>`).join('')}</div>
+          <div class="video-music">
+            <div class="music-note">♪</div>
+            ${v.music}
+          </div>
+        </div>
+        <div class="video-acts">
+          <div class="vact" onclick="this.classList.toggle('liked');toast('Liked!','❤️')">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>${v.likes}</span>
+          </div>
+          <div class="vact" onclick="toast('Comments','💬')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>${v.comments}</span>
+          </div>
+          <div class="vact" onclick="toast('Shared!','📤')">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>${v.shares}</span>
+          </div>
+          <div class="vact" onclick="toast('Saved!','🔖')">
+            <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>Save</span>
+          </div>
+          <div class="vact">
+            <div class="vact-disc" style="background:var(--card2)">🎵</div>
+          </div>
+        </div>
+      </div>
+      <div class="video-progress"><div class="video-prog-fill" style="width:${v.prog}%"></div></div>
+    </div>`).join('');
+}
+
+function buildCalls(){
+  const dirColors={in:'#10B981',out:'#3B82F6',mis:'#EF4444'};
+  const dirLabels={in:'Incoming','out':'Outgoing',mis:'Missed'};
+  document.getElementById('calls-list').innerHTML = CALLS_DATA.map(c=>`
+    <div class="call-item" onclick="toast('Call ${c.name}','📞')">
+      <div class="call-av" style="background:var(--card2)">${c.emoji}</div>
+      <div class="call-info">
+        <div class="call-name">
+          ${c.name}
+          <span class="call-dir ${c.dir}" style="color:${dirColors[c.dir]}">
+            <svg viewBox="0 0 24 24" style="display:inline;stroke:${dirColors[c.dir]};fill:none;stroke-width:2;stroke-linecap:round">
+              ${c.dir==='in'?'<polyline points="12 19 5 12 12 5"/><line x1="19" y1="12" x2="5" y2="12"/>':c.dir==='out'?'<polyline points="12 5 19 12 12 19"/><line x1="5" y1="12" x2="19" y2="12"/>':'<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.5 16.5L21 21"/>'}
+            </svg>
+            ${dirLabels[c.dir]}
+          </span>
+        </div>
+        <div class="call-meta">${c.time} · ${c.dur}</div>
+      </div>
+      <div class="call-btns">
+        <div class="call-btn green-btn" onclick="toast('Voice call','📞');event.stopPropagation()">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6.29 6.29l.61-.61a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.9 17z"/></svg>
+        </div>
+        ${c.type==='video'?`<div class="call-btn purple-btn" onclick="toast('Video call','📹');event.stopPropagation()"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function buildStoriesPage(){
+  document.getElementById('stories-list').innerHTML = STATUS_CARDS.map(s=>`
+    <div class="status-card" onclick="toast('Viewing ${s.user}\\'s story','👁️')">
+      <div class="status-preview" style="background:${s.bg}">${s.emoji}
+        <div class="status-overlay">
+          <div class="status-progress">
+            ${s.bars.map(b=>`<div class="sp-bar ${b?'done':''}"></div>`).join('')}
+          </div>
+          <div class="status-user-row">
+            <div class="status-avatar">${s.emoji}</div>
+            <div>
+              <div class="status-username">${s.user}</div>
+              <div class="status-time">${s.time}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('text-status-list').innerHTML = TEXT_STATUSES.map(s=>`
+    <div class="status-card" onclick="toast('Viewing ${s.user}\\'s status','💬')">
+      <div class="status-preview" style="background:${s.bg}">
+        <span style="font-size:18px;font-weight:700;color:#fff;z-index:1;position:relative">${s.text}</span>
+        <div class="status-overlay">
+          <div class="status-user-row">
+            <div class="status-avatar" style="font-size:14px">👤</div>
+            <div>
+              <div class="status-username">${s.user}</div>
+              <div class="status-time">${s.time}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function buildProfile(){
+  document.getElementById('profile-grid').innerHTML = GRID_EMOJIS.map((e,i)=>`
+    <div class="pgrid-item" style="background:var(--card)" onclick="toast('Opening post','📸')">
+      ${e}
+      ${i%3===0?`<div class="pgrid-video-icon"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>`:''}
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════
+   INTERACTIONS
+════════════════════════════════════════ */
+let toastTimer=null;
+function toast(msg,icon='ℹ️'){
+  const t=document.getElementById('toast');
+  document.getElementById('ti').textContent=icon;
+  document.getElementById('tm').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function toggleLike(i,btn){
+  btn.classList.toggle('liked');
+  toast(btn.classList.contains('liked')?'Liked! ❤️':'Like removed','❤️');
+}
+function toggleBookmark(i,btn){
+  btn.classList.toggle('bookmarked');
+  toast(btn.classList.contains('bookmarked')?'Saved to bookmarks!':'Removed from bookmarks','🔖');
+}
+function setActiveTab(el){
+  el.closest('.profile-tabs').querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let currentScreen='sc-login';
+let prevScreen='sc-feed';
+
+function goScreen(id){
+  const cur=document.getElementById(currentScreen);
+  if(cur)cur.classList.remove('active');
+  const nxt=document.getElementById(id);
+  if(nxt)nxt.classList.add('active');
+  prevScreen=currentScreen;
+  currentScreen=id;
+}
+
+function goBack(){goScreen(prevScreen)}
+
+function switchTab(name,screenId,btn){
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  goScreen(screenId);
+}
+
+/* LOGIN */
+let loginStep=0;
+function handleLogin(){
+  const phone=document.getElementById('phone-in').value;
+  if(loginStep===0){
+    if(!phone){toast('Enter your phone number','⚠️');return}
+    loginStep=1;
+    document.getElementById('otp-section').style.display='block';
+    toast('OTP sent to '+phone,'📱');
+  }else{
+    doLogin();
+  }
+}
+function nextOtp(el,next){if(el.value)document.getElementById(next)?.focus()}
+function checkOtp(){
+  const vals=[...document.querySelectorAll('.otp-box')].map(o=>o.value).join('');
+  if(vals.length===4)setTimeout(doLogin,300);
+}
+function doLogin(){
+  document.getElementById('bnav').classList.add('show');
+  goScreen('sc-feed');
+  toast('Welcome back! 🎉','🌊');
+}
+function doLogout(){
+  document.getElementById('bnav').classList.remove('show');
+  loginStep=0;
+  document.getElementById('otp-section').style.display='none';
+  document.getElementById('phone-in').value='';
+  document.querySelectorAll('.otp-box').forEach(o=>o.value='');
+  goScreen('sc-login');
+  toast('Logged out. See you soon! 👋','🌊');
+}
+
+/* THEME */
+function setTheme(t,btn){
+  document.querySelectorAll('.theme-opt').forEach(o=>o.classList.remove('active'));
+  btn.classList.add('active');
+  document.documentElement.setAttribute('data-theme',t==='auto'?'dark':t);
+  toast(t==='dark'?'Dark mode on 🌙':t==='light'?'Light mode on ☀️':'Auto mode on 🔄',t==='dark'?'🌙':t==='light'?'☀️':'🔄');
+}
+
+/* CLOCK */
+function tick(){
+  const n=new Date();
+  document.getElementById('sclock').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+}
+tick();setInterval(tick,60000);
+
+/* INIT */
+buildStories();buildFeed();buildMessages();buildVideos();buildCalls();buildStoriesPage();buildProfile();
+</script>
+</body>
+</html
